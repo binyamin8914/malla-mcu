@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Malla MCU</title>
+<meta name="claude:search" content="Malla interactiva del Universo Cinematográfico de Marvel para marcar películas y series vistas. Se puede ver en orden de estreno por fases o en orden cronológico, y muestra la siguiente entrega, lo que te saltaste y qué entregas conviene ver antes de cada una. Parecida a una malla curricular universitaria, con tarjetas rojas por columnas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: entusiasta pero ordenado, como una malla curricular de la U.
+   IDEA: la malla de ramos: columnas por fase/era, tarjetas que se "aprueban" al verlas.
+   PICTURE: la malla misma, arriba, con prerrequisitos que se iluminan.
+   COLOUR and TYPE: rojo Marvel dominante, tinta casi negra, dorado para "lo siguiente"; Anton + Inter.
+   LAYOUT: franja roja con título, barra de estado, malla con scroll horizontal. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f5,#141010);--ink:light-dark(#18110f,#f3ece8);--mut:light-dark(#6d625d,#a99d97);--card:light-dark(#fff,#201918);--line:light-dark(#e2d8d2,#3a2f2c);--red:#c4161c;--red2:light-dark(#a80f15,#e0353b);--gold:#f2b705;--col:light-dark(#f2ece7,#1a1413)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff;padding:22px max(4vw,16px) 20px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 28px}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:4px 0 0;max-width:60ch;opacity:.92;font-size:15px}
+.seg{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:#fff;padding:10px 16px;border-radius:999px;min-height:44px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--red)}
+</style>
+<header class="top">
+  <div>
+    <h1>Malla del MCU</h1>
+    <p>Marca lo que ya viste. Elige el orden y la malla te muestra qué sigue, qué te saltaste y qué conviene ver antes de cada entrega.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Orden">
+    <button id="mRel" aria-pressed="true">Orden de estreno</button>
+    <button id="mChr" aria-pressed="false">Orden cronológico</button>
+  </div>
+</header>
+
+<style>
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 28px;align-items:center;padding:16px max(4vw,16px);border-bottom:1px solid var(--line)}
+.pct{display:flex;align-items:center;gap:12px}
+.pct b{font-family:Anton,sans-serif;font-weight:400;font-size:44px;line-height:1;color:var(--red2)}
+.pct small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.meter{height:8px;background:var(--line);border-radius:9px;overflow:hidden;width:150px;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--red);border-radius:9px;transition:width .3s}
+.msg{font-size:15px}
+.msg strong{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:13px;min-height:32px}
+.chip.go{border-color:var(--gold);background:var(--gold);color:#18110f;font-weight:600}
+.filt{display:flex;flex-wrap:wrap;gap:6px;justify-content:end}
+.filt button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;min-height:40px;font-size:14px}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:900px){.bar{grid-template-columns:auto minmax(0,1fr)}.filt{grid-column:1/-1;justify-content:start}}
+@media(max-width:600px){.bar{grid-template-columns:1fr}}
+</style>
+<section class="bar" aria-live="polite">
+  <div class="pct"><b id="pct">0%</b><div><small id="cnt">0 de 0 vistas</small><div class="meter"><i id="met" style="width:0"></i></div></div></div>
+  <div class="msg" id="msg"></div>
+  <div class="filt" role="group" aria-label="Qué incluir" id="filt"></div>
+</section>
+
+<style>
+.malla{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(212px,1fr);gap:12px;overflow-x:auto;padding:18px max(4vw,16px) 26px;scroll-snap-type:x proximity;align-items:start}
+.col{background:var(--col);border-radius:14px;padding:12px;scroll-snap-align:start}
+.col h2{font-size:24px;color:var(--red2)}
+.col .sub{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.col .sub b{color:var(--ink);font-weight:600;white-space:nowrap}
+.card{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px;margin-top:8px;position:relative;transition:opacity .15s,transform .15s}
+.ph{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,var(--line),var(--col))}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.9);opacity:.75;transition:filter .2s,opacity .2s}
+.card.seen .ph img,.card:hover .ph img,.card:focus-visible .ph img{filter:none;opacity:1}
+.card .n{position:absolute;left:4px;top:4px;width:23px;height:23px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:11px;font-weight:700;display:grid;place-items:center;color:var(--mut);z-index:1}
+.malla.big{grid-auto-columns:minmax(190px,1fr)}
+.malla.big .card{grid-template-columns:1fr;gap:8px}
+.malla.big .card .n{width:28px;height:28px;font-size:12px;left:6px;top:6px}
+.card b{display:block;font-weight:600;font-size:14.5px;line-height:1.25}
+.card small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.card .need{color:var(--red2);font-size:12.5px;margin-top:3px;display:block}
+.card .tag{font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.card.seen{background:var(--red);border-color:var(--red);color:#fff}
+.card.seen small{color:rgba(255,255,255,.82)}
+.card.seen .n{background:#fff;border-color:#fff;color:var(--red)}
+.card.seen .n::after{content:"✓"}.card.seen .n span{display:none}
+.card.skip{border-style:dashed;border-color:var(--red2)}
+.card.skip .tag{background:var(--red2);color:#fff}
+.card.next{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold);animation:pulse 1.8s ease-in-out infinite}
+.card.next .tag{background:var(--gold);color:#18110f}
+.card.up{background:repeating-linear-gradient(135deg,var(--card) 0 8px,var(--col) 8px 16px);cursor:default;border-style:dashed}
+.card.up .tag{background:var(--ink);color:var(--bg)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 45%,transparent)}}
+.malla.hl .card{opacity:.32}
+.malla.hl .card.on,.malla.hl .card.pre,.malla.hl .card.post{opacity:1}
+.malla.hl .card.pre{outline:2px solid var(--ink);outline-offset:1px}
+.malla.hl .card.post{outline:2px dashed var(--ink);outline-offset:1px}
+.card.flash{transform:scale(1.04)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 max(4vw,16px);font-size:13px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--line);background:var(--card)}
+.legend .l1::before{background:var(--red);border-color:var(--red)}
+.legend .l2::before{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.legend .l3::before{border-style:dashed;border-color:var(--red2)}
+.legend .l4::before{outline:2px solid var(--ink)}
+</style>
+<div class="legend">
+  <span class="l1">Vista</span><span class="l2">Siguiente que te toca</span><span class="l3">Te la saltaste</span><span class="l4">Al pasar el cursor: lo que conviene ver antes (línea) y lo que desbloquea (punteado)</span>
+</div>
+<main class="malla" id="malla" aria-label="Malla de películas y series"></main>
+
+<style>
+.foot{padding:8px max(4vw,16px) 40px;display:grid;gap:14px;max-width:900px;font-size:14px;color:var(--mut)}
+.foot details{background:var(--col);border-radius:12px;padding:12px 14px;color:var(--ink)}
+.foot summary{cursor:pointer;font-weight:600;min-height:28px}
+.foot textarea{width:100%;min-height:70px;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--ink);margin:8px 0}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;min-height:44px;margin:0 6px 6px 0;font-size:14px}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}
+#note{font-size:13px;color:var(--mut)}
+</style>
+<footer class="foot">
+  <details id="pdet">
+    <summary>Pósters (TMDB)</summary>
+    <p style="margin:8px 0 0">Pega tu API key de TMDB (la "Clave de la API" v3 o el "Token de acceso de lectura"). Se obtiene gratis en themoviedb.org: crea una cuenta y entra a Configuración, sección API. La key queda guardada solo en este navegador.</p>
+    <textarea id="key" aria-label="API key de TMDB" spellcheck="false" style="min-height:44px"></textarea>
+    <button class="btn red" id="bPost">Cargar pósters</button><button class="btn" id="bRe">Volver a buscarlos todos</button>
+    <div id="pnote"></div>
+  </details>
+  <details>
+    <summary>Respaldo y reinicio</summary>
+    <p style="margin:8px 0 0">Tu avance se guarda solo en este navegador y no se borra al cerrar ni recargar la página. Para no perderlo si borras los datos del navegador, o para llevarlo a otro equipo, descarga un archivo de respaldo o copia el código.</p>
+    <button class="btn red" id="bDown">Descargar respaldo</button><label class="btn" for="fUp" style="display:inline-flex;align-items:center">Cargar respaldo</label><input type="file" id="fUp" accept=".json,application/json" hidden>
+    <textarea id="code" aria-label="Código de respaldo" spellcheck="false"></textarea>
+    <button class="btn" id="bCopy">Copiar código</button><button class="btn" id="bLoad">Restaurar desde el código</button><button class="btn" id="bReset">Borrar todo</button>
+    <div id="note"></div>
+  </details>
+  <p>Incluye películas y series de Marvel Studios (Disney+), hasta Avengers: Secret Wars. El orden cronológico es aproximado y sigue la línea de tiempo de Disney+; las historias de otras realidades (Loki, What If…?, X-Men '97) van en una columna aparte. Las series de Netflix y Agentes de S.H.I.E.L.D. no están incluidas.</p>
+  <p>Pósters e información de TMDB. Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica.</p>
+</footer>
+
+<script>
+{
+const RAW=`im1|Iron Man|2008-05-02|p|1|
+hulk|El increíble Hulk|2008-06-13|p|1|
+im2|Iron Man 2|2010-05-07|p|1|im1
+thor|Thor|2011-05-06|p|1|
+cap1|Capitán América: El primer vengador|2011-07-22|p|1|
+av1|Los Vengadores|2012-05-04|p|1|im2 thor cap1
+im3|Iron Man 3|2013-05-03|p|2|av1
+tdw|Thor: Un mundo oscuro|2013-11-08|p|2|av1
+tws|Capitán América y el Soldado del Invierno|2014-04-04|p|2|av1
+gotg|Guardianes de la Galaxia|2014-08-01|p|2|
+aou|Avengers: Era de Ultrón|2015-05-01|p|2|tws im3
+antman|Ant-Man: El hombre hormiga|2015-07-17|p|2|
+cw|Capitán América: Civil War|2016-05-06|p|3|aou
+ds|Doctor Strange|2016-11-04|p|3|
+gotg2|Guardianes de la Galaxia Vol. 2|2017-05-05|p|3|gotg
+hoc|Spider-Man: De regreso a casa|2017-07-07|p|3|cw
+rag|Thor: Ragnarok|2017-11-03|p|3|tdw
+bp|Pantera Negra|2018-02-16|p|3|cw
+iw|Avengers: Infinity War|2018-04-27|p|3|rag bp gotg2 ds
+aatw|Ant-Man y la Avispa|2018-07-06|p|3|antman cw
+cm|Capitana Marvel|2019-03-08|p|3|
+eg|Avengers: Endgame|2019-04-26|p|3|iw cm
+ffh|Spider-Man: Lejos de casa|2019-07-02|p|3|eg hoc
+wv|WandaVision|2021-01-15|s|4|eg
+fws|Falcon y el Soldado del Invierno|2021-03-19|s|4|eg
+loki1|Loki (temporada 1)|2021-06-09|s|4|eg
+bw|Viuda Negra|2021-07-09|p|4|cw
+wi1|What If...? (temporada 1)|2021-08-11|a|4|loki1
+shang|Shang-Chi y la leyenda de los Diez Anillos|2021-09-03|p|4|
+eternals|Eternals|2021-11-05|p|4|
+hawkeye|Ojo de Halcón|2021-11-24|s|4|eg bw
+nwh|Spider-Man: Sin camino a casa|2021-12-17|p|4|ffh
+mk|Moon Knight|2022-03-30|s|4|
+mom|Doctor Strange en el multiverso de la locura|2022-05-06|p|4|wv nwh
+msm|Ms. Marvel|2022-06-08|s|4|
+tlt|Thor: Amor y trueno|2022-07-08|p|4|eg
+sh|She-Hulk: Abogada Hulka|2022-08-18|s|4|
+wbn|La noche del hombre lobo|2022-10-07|e|4|
+wf|Pantera Negra: Wakanda por siempre|2022-11-11|p|4|bp
+holiday|Guardianes de la Galaxia: Especial navideño|2022-11-25|e|4|eg
+quant|Ant-Man y la Avispa: Quantumanía|2023-02-17|p|5|aatw
+gotg3|Guardianes de la Galaxia Vol. 3|2023-05-05|p|5|holiday
+si|Invasión secreta|2023-06-21|s|5|cm
+loki2|Loki (temporada 2)|2023-10-05|s|5|loki1
+marvels|The Marvels|2023-11-10|p|5|cm msm wv
+wi2|What If...? (temporada 2)|2023-12-22|a|5|wi1
+echo|Echo|2024-01-09|s|5|hawkeye
+xmen|X-Men '97|2024-03-20|a|5|
+dpw|Deadpool y Wolverine|2024-07-26|p|5|loki1
+agatha|Agatha, ¿quién si no?|2024-09-18|s|5|wv
+wi3|What If...? (temporada 3)|2024-12-22|a|5|wi2
+yfnsm|Tu amigo y vecino Spider-Man|2025-01-29|a|5|
+bnw|Capitán América: Un nuevo mundo|2025-02-14|p|5|fws
+dd|Daredevil: Born Again|2025-03-04|s|5|
+thunder|Thunderbolts*|2025-05-02|p|5|bw bnw
+ironheart|Ironheart|2025-06-24|s|5|wf
+eyes|Ojos de Wakanda|2025-08-01|a|5|
+zombies|Marvel Zombies|2025-09-24|a|5|wi1
+ff|Los 4 Fantásticos: Primeros pasos|2025-07-25|p|6|
+wonder|Wonder Man|2026-01-27|s|6|
+dd2|Daredevil: Born Again (temporada 2)|2026-03-24|s|6|dd
+punisher|The Punisher: One Last Kill|2026-05-12|e|6|dd
+bnd|Spider-Man: Un nuevo día|2026-07-31|p|6|nwh
+vq|VisionQuest|2026-10-14|s|6|wv agatha
+doom|Avengers: Doomsday|2026-12-18|p|6|ff thunder loki2
+sw|Avengers: Secret Wars|2027-12-17|p|6|doom`;
+const D=RAW.split('\n').map(l=>{const[id,t,d,k,ph,r]=l.split('|');return{id,t,d,k,ph:+ph,req:r?r.split(' '):[]}});
+const M=Object.fromEntries(D.map(x=>[x.id,x]));
+const POST={};D.forEach(x=>x.req.forEach(r=>(POST[r]=POST[r]||[]).push(x.id)));
+const K={p:'Película',s:'Serie',a:'Animada',e:'Especial'};
+const KP={p:'Películas',s:'Series',a:'Animadas',e:'Especiales'};
+const PH={1:'2008 – 2012',2:'2013 – 2015',3:'2016 – 2019',4:'2021 – 2022',5:'2023 – 2025',6:'2025 – 2027'};
+const CHR=[
+ ['El pasado','antes de 2008','eyes cap1 cm'],
+ ['Primeros héroes','2010 – 2012','im1 im2 hulk thor av1'],
+ ['Tras Nueva York','2012 – 2015','im3 tdw tws gotg gotg2 aou antman'],
+ ['Hacia el chasquido','2016 – 2023','cw bw bp hoc ds rag aatw iw eg'],
+ ['Después del Blip','2023 – 2024','wv shang fws ffh eternals nwh hawkeye mk mom msm tlt wbn sh wf echo'],
+ ['Tiempos de cambio','2025 – 2026','si holiday quant agatha gotg3 marvels ironheart bnw dd thunder dd2 punisher wonder bnd vq'],
+ ['Otras realidades','TVA y multiverso','loki1 wi1 loki2 wi2 wi3 zombies xmen yfnsm'],
+ ['Hacia Secret Wars','el final de la saga','dpw ff doom sw']
+].map(([n,s,ids])=>({n,s,ids:ids.split(' ')}));
+{const inC=new Set(CHR.flatMap(c=>c.ids));D.forEach(x=>{if(!inC.has(x.id))CHR[CHR.length-1].ids.push(x.id)})}
+const now=new Date();
+const TODAY=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+const up=id=>M[id].d>TODAY;
+const KEY='mcu-malla-v1';
+let S={seen:new Set(),mode:'rel',f:{p:true,s:true,a:true,e:true},big:false};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S.seen=new Set((o.seen||[]).filter(i=>M[i]));if(o.mode==='chr')S.mode='chr';if(o.f)Object.assign(S.f,o.f);S.big=!!o.big}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({seen:[...S.seen],mode:S.mode,f:S.f,big:S.big}))}catch(e){}};
+/* Pósters desde TMDB: título en inglés para buscar, año de la serie y temporada cuando aplica */
+const EN={im1:'Iron Man',hulk:'The Incredible Hulk',im2:'Iron Man 2',thor:'Thor',cap1:'Captain America: The First Avenger',av1:'The Avengers',im3:'Iron Man 3',tdw:'Thor: The Dark World',tws:'Captain America: The Winter Soldier',gotg:'Guardians of the Galaxy',aou:'Avengers: Age of Ultron',antman:'Ant-Man',cw:'Captain America: Civil War',ds:'Doctor Strange',gotg2:'Guardians of the Galaxy Vol. 2',hoc:'Spider-Man: Homecoming',rag:'Thor: Ragnarok',bp:'Black Panther',iw:'Avengers: Infinity War',aatw:'Ant-Man and the Wasp',cm:'Captain Marvel',eg:'Avengers: Endgame',ffh:'Spider-Man: Far From Home',wv:'WandaVision',fws:'The Falcon and the Winter Soldier',loki1:'Loki',bw:'Black Widow',wi1:'What If...?',shang:'Shang-Chi and the Legend of the Ten Rings',eternals:'Eternals',hawkeye:'Hawkeye',nwh:'Spider-Man: No Way Home',mk:'Moon Knight',mom:'Doctor Strange in the Multiverse of Madness',msm:'Ms. Marvel',tlt:'Thor: Love and Thunder',sh:'She-Hulk: Attorney at Law',wbn:'Werewolf by Night',wf:'Black Panther: Wakanda Forever',holiday:'The Guardians of the Galaxy Holiday Special',quant:'Ant-Man and the Wasp: Quantumania',gotg3:'Guardians of the Galaxy Vol. 3',si:'Secret Invasion',loki2:'Loki',marvels:'The Marvels',wi2:'What If...?',echo:'Echo',xmen:"X-Men '97",dpw:'Deadpool & Wolverine',agatha:'Agatha All Along',wi3:'What If...?',yfnsm:'Your Friendly Neighborhood Spider-Man',bnw:'Captain America: Brave New World',dd:'Daredevil: Born Again',thunder:'Thunderbolts*',ironheart:'Ironheart',eyes:'Eyes of Wakanda',zombies:'Marvel Zombies',ff:'The Fantastic Four: First Steps',wonder:'Wonder Man',dd2:'Daredevil: Born Again',punisher:'The Punisher: One Last Kill',bnd:'Spider-Man: Brand New Day',vq:'VisionQuest',doom:'Avengers: Doomsday',sw:'Avengers: Secret Wars'};
+const SEASON={loki1:1,loki2:2,wi1:1,wi2:2,wi3:3,dd:1,dd2:2};
+const SHOWYEAR={loki2:'2021',wi2:'2021',wi3:'2021',dd2:'2025'};
+const PKEY='mcu-posters-v1',KKEY='mcu-tmdb-key';
+let P={};try{P=JSON.parse(localStorage.getItem(PKEY)||'{}')||{}}catch(e){}
+const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>{const[y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
+const $=id=>document.getElementById(id);
+const malla=$('malla');
+
+function groups(){
+  const g=S.mode==='rel'?[1,2,3,4,5,6].map(p=>({n:'Fase '+p,s:PH[p],ids:D.filter(x=>x.ph===p).sort((a,b)=>a.d<b.d?-1:1).map(x=>x.id)})):CHR;
+  return g.map(c=>({...c,ids:c.ids.filter(i=>S.f[M[i].k])}));
+}
+function render(){
+  const G=groups(),seq=G.flatMap(c=>c.ids),pos={};seq.forEach((i,n)=>pos[i]=n+1);
+  let last=-1;seq.forEach((i,n)=>{if(S.seen.has(i))last=n});
+  const skipped=seq.slice(0,last+1).filter(i=>!S.seen.has(i)&&!up(i));
+  const sk=new Set(skipped);
+  const next=seq.find(i=>!S.seen.has(i)&&!up(i));
+  const avail=seq.filter(i=>!up(i)),seenN=avail.filter(i=>S.seen.has(i)).length;
+  malla.innerHTML=G.map(c=>{
+    const done=c.ids.filter(i=>S.seen.has(i)).length;
+    return `<section class="col"><h2>${esc(c.n)}</h2><div class="sub"><span>${esc(c.s)}</span><b>${done} de ${c.ids.length}</b></div>`+
+    c.ids.map(i=>{const x=M[i],u=up(i),seen=S.seen.has(i);
+      const miss=seen?[]:x.req.filter(r=>!S.seen.has(r));
+      const cls=['card',seen&&'seen',u&&'up',sk.has(i)&&'skip',i===next&&'next'].filter(Boolean).join(' ');
+      const tag=u?'<span class="tag">Estreno '+fmt(x.d)+'</span>':sk.has(i)?'<span class="tag">Saltada</span>':i===next?'<span class="tag">Siguiente</span>':'';
+      const p=P[i]?`<img src="https://image.tmdb.org/t/p/${S.big?'w342':'w154'}${esc(P[i])}" alt="" loading="lazy">`:'';
+      return `<button class="${cls}" data-id="${i}" aria-pressed="${seen}" ${u?'aria-disabled="true"':''}><span class="ph"><span class="n"><span>${pos[i]}</span></span>${p}</span><span><b>${esc(x.t)}</b><small>${x.d.slice(0,4)} · ${K[x.k]}${tag}</small>${miss.length&&!u?`<span class="need">Antes: ${miss.slice(0,2).map(r=>esc(M[r].t)).join(', ')}${miss.length>2?' y '+(miss.length-2)+' más':''}</span>`:''}</span></button>`}).join('')+'</section>'}).join('');
+  malla.classList.toggle('big',S.big);
+  const pc=avail.length?Math.round(seenN*100/avail.length):0;
+  $('pct').textContent=pc+'%';$('cnt').textContent=seenN+' de '+avail.length+' estrenadas vistas';$('met').style.width=pc+'%';
+  const ord=S.mode==='rel'?'de estreno':'cronológico';
+  let h='';
+  if(!seenN)h=`Aún no marcas nada. En orden ${ord} se parte con <strong>${esc(M[next].t)}</strong>.`;
+  else if(!next)h=`<strong>Viste todo lo estrenado.</strong> Lo que viene: ${seq.filter(up).map(i=>esc(M[i].t)+' ('+fmt(M[i].d)+')').join(', ')||'nada anunciado en esta lista'}.`;
+  else if(!skipped.length)h=`<strong>Vas en orden ${ord}.</strong> Te toca la n.º ${pos[next]}:`;
+  else h=`<strong>Te saltaste ${skipped.length} ${skipped.length===1?'entrega':'entregas'}</strong> antes de ${esc(M[seq[last]].t)}, que es la última que marcaste en orden ${ord}.`;
+  const chips=[];
+  if(next)chips.push(`<button class="chip go" data-go="${next}">Siguiente: ${esc(M[next].t)}</button>`);
+  skipped.filter(i=>i!==next).slice(0,6).forEach(i=>chips.push(`<button class="chip" data-go="${i}">${esc(M[i].t)}</button>`));
+  if(skipped.length>7)chips.push(`<span class="chip">y ${skipped.length-7} más</span>`);
+  $('msg').innerHTML=h+(chips.length?'<div class="chips">'+chips.join('')+'</div>':'');
+  $('mRel').setAttribute('aria-pressed',S.mode==='rel');$('mChr').setAttribute('aria-pressed',S.mode==='chr');
+  $('filt').innerHTML=Object.keys(KP).map(k=>`<button data-k="${k}" aria-pressed="${S.f[k]}">${KP[k]}</button>`).join('')+`<button data-big="1" aria-pressed="${S.big}">Pósters grandes</button>`;
+  $('code').value=[...S.seen].join(',');
+}
+function hl(id){
+  malla.querySelectorAll('.on,.pre,.post').forEach(e=>e.classList.remove('on','pre','post'));
+  if(!id){malla.classList.remove('hl');return}
+  const set=(ids,c)=>ids.forEach(i=>{const e=malla.querySelector(`[data-id="${i}"]`);if(e)e.classList.add(c)});
+  set([id],'on');set(M[id].req,'pre');set(POST[id]||[],'post');malla.classList.add('hl');
+}
+function go(id){const e=malla.querySelector(`[data-id="${id}"]`);if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});e.focus({preventScroll:true});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),500)}
+malla.addEventListener('click',ev=>{const c=ev.target.closest('.card');if(!c)return;const id=c.dataset.id;if(up(id))return;
+  S.seen.has(id)?S.seen.delete(id):S.seen.add(id);save();render();const n=malla.querySelector(`[data-id="${id}"]`);if(n)n.focus({preventScroll:true})});
+malla.addEventListener('mouseover',ev=>{const c=ev.target.closest('.card');hl(c?c.dataset.id:null)});
+malla.addEventListener('mouseleave',()=>hl(null));
+malla.addEventListener('focusin',ev=>{const c=ev.target.closest('.card');if(c)hl(c.dataset.id)});
+malla.addEventListener('focusout',()=>hl(null));
+$('msg').addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b)go(b.dataset.go)});
+$('mRel').onclick=()=>{S.mode='rel';save();render()};
+$('mChr').onclick=()=>{S.mode='chr';save();render()};
+$('filt').addEventListener('click',ev=>{if(ev.target.closest('[data-big]')){S.big=!S.big;save();render();return}const b=ev.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;S.f[k]=!S.f[k];if(!Object.values(S.f).some(Boolean))S.f[k]=true;save();render()});
+const note=t=>{$('note').textContent=t};
+$('bCopy').onclick=()=>{const v=$('code').value;try{navigator.clipboard.writeText(v).then(()=>note('Código copiado.'),()=>{$('code').select();note('Selecciona y copia el código a mano.')})}catch(e){$('code').select();note('Selecciona y copia el código a mano.')}};
+$('bLoad').onclick=()=>{const ids=$('code').value.split(/[\s,]+/).filter(i=>M[i]);S.seen=new Set(ids);save();render();note(ids.length+' entregas restauradas.')};
+$('bDown').onclick=()=>{
+  const data={app:'malla-mcu',v:1,fecha:TODAY,seen:[...S.seen],mode:S.mode,f:S.f,big:S.big};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download='malla-mcu-respaldo-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  note('Respaldo descargado ('+S.seen.size+' entregas).')};
+$('fUp').onchange=async ev=>{const file=ev.target.files[0];ev.target.value='';if(!file)return;
+  try{const o=JSON.parse(await file.text());if(o.app!=='malla-mcu'||!Array.isArray(o.seen))throw 0;
+    S.seen=new Set(o.seen.filter(i=>M[i]));if(o.mode==='chr'||o.mode==='rel')S.mode=o.mode;if(o.f)Object.assign(S.f,o.f);S.big=!!o.big;save();render();note('Respaldo cargado: '+S.seen.size+' entregas.')}
+  catch(e){note('Ese archivo no es un respaldo de la malla.')}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+let armed=false;
+$('bReset').onclick=()=>{if(!armed){armed=true;$('bReset').textContent='Confirmar: borrar todo';$('bReset').classList.add('red');note('Vuelve a pulsar para borrar tu avance.');return}
+  armed=false;S.seen.clear();save();render();$('bReset').textContent='Borrar todo';$('bReset').classList.remove('red');note('Avance borrado.')};
+const pnote=t=>{$('pnote').textContent=t};
+let busy=false;
+async function tmdb(key,path,params){
+  const bearer=key.startsWith('eyJ'),u=new URL('https://api.themoviedb.org/3'+path);
+  Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));
+  if(!bearer)u.searchParams.set('api_key',key);
+  const r=await fetch(u,{headers:bearer?{Authorization:'Bearer '+key,accept:'application/json'}:{accept:'application/json'}});
+  if(r.status===401)throw new Error('auth');
+  if(!r.ok)throw new Error('http '+r.status);
+  return r.json();
+}
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+async function findPoster(key,id){
+  const q=EN[id],year=SHOWYEAR[id]||M[id].d.slice(0,4),wantTV='sa'.includes(M[id].k);
+  const res=(await tmdb(key,'/search/multi',{query:q,language:'es-MX',include_adult:'false'})).results||[];
+  let best=null,bs=-1;
+  res.filter(r=>r.media_type==='movie'||r.media_type==='tv').forEach((r,n)=>{
+    const y=(r.release_date||r.first_air_date||'').slice(0,4);
+    let s=(norm(r.original_title||r.original_name)===norm(q)||norm(r.title||r.name)===norm(q))?3:0;
+    if(y===year)s+=2;else if(y&&Math.abs(+y-+year)<=1)s+=1;
+    if((r.media_type==='tv')===wantTV)s+=1;
+    s-=n*0.01;
+    if(s>bs){bs=s;best=r}
+  });
+  if(!best)return null;
+  if(best.media_type==='tv'&&SEASON[id]){
+    try{const se=await tmdb(key,'/tv/'+best.id+'/season/'+SEASON[id],{language:'es-MX'});if(se.poster_path)return se.poster_path}catch(e){if(e.message==='auth')throw e}
+  }
+  return best.poster_path||null;
+}
+async function loadPosters(all){
+  if(busy)return;
+  const key=$('key').value.trim();
+  if(!key){pnote('Primero pega tu API key de TMDB.');return}
+  try{localStorage.setItem(KKEY,key)}catch(e){}
+  const todo=D.map(x=>x.id).filter(i=>all||!P[i]);
+  if(!todo.length){pnote('Ya tienes todos los pósters. Usa "Volver a buscarlos todos" si quieres actualizarlos.');return}
+  busy=true;let done=0,miss=[],stop='';
+  pnote('Buscando pósters… 0 de '+todo.length);
+  const q=todo.slice();
+  const worker=async()=>{while(q.length&&!stop){const id=q.shift();
+    try{const p=await findPoster(key,id);if(p&&/^\/[\w.-]+$/.test(p)){P[id]=p}else miss.push(M[id].t)}
+    catch(e){stop=e.message==='auth'?'La key no es válida. Revisa que la copiaste completa.':'No se pudo conectar con TMDB. Abre este archivo en tu navegador (no dentro de Claude) y revisa tu conexión.'}
+    done++;pnote('Buscando pósters… '+done+' de '+todo.length);if(done%6===0){saveP();render()}}};
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  saveP();render();busy=false;
+  pnote(stop||('Listo. '+(todo.length-miss.length)+' pósters cargados.'+(miss.length?' Sin póster por ahora: '+miss.join(', ')+'.':'')));
+}
+$('bPost').onclick=()=>loadPosters(false);
+$('bRe').onclick=()=>loadPosters(true);
+try{$('key').value=localStorage.getItem(KKEY)||''}catch(e){}
+if(!Object.keys(P).length)$('pdet').open=true;
+render();
+}
+</script>
+</body>
+</html>
