@@ -3,40 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Malla MCU</title>
-<meta name="claude:search" content="Malla interactiva del Universo Cinematográfico de Marvel para marcar películas y series vistas. Se puede ver en orden de estreno por fases o en orden cronológico, y muestra la siguiente entrega, lo que te saltaste y qué entregas conviene ver antes de cada una. Parecida a una malla curricular universitaria, con tarjetas rojas por columnas.">
+<title>Malla del MCU</title>
+<meta name="claude:search" content="Malla interactiva del Universo Cinematográfico de Marvel para marcar películas y series como vistas, con pósters. Se ordena por estreno o cronológicamente, bloquea lo que depende de entregas pendientes y muestra cuál sigue. Estética cósmica morada con los colores de las Gemas del Infinito, parecida a una malla curricular.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: entusiasta pero ordenado, como una malla curricular de la U.
-   IDEA: la malla de ramos: columnas por fase/era, tarjetas que se "aprueban" al verlas.
-   PICTURE: la malla misma, arriba, con prerrequisitos que se iluminan.
-   COLOUR and TYPE: rojo Marvel dominante, tinta casi negra, dorado para "lo siguiente"; Anton + Inter.
-   LAYOUT: franja roja con título, barra de estado, malla con scroll horizontal. */
-:root{color-scheme:light dark;--bg:light-dark(#fbf8f5,#141010);--ink:light-dark(#18110f,#f3ece8);--mut:light-dark(#6d625d,#a99d97);--card:light-dark(#fff,#201918);--line:light-dark(#e2d8d2,#3a2f2c);--red:#c4161c;--red2:light-dark(#a80f15,#e0353b);--gold:#f2b705;--col:light-dark(#f2ece7,#1a1413)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: entusiasta y ordenada, como una malla curricular con alma de cómic.
+   IDEA: el Guantelete: cada columna lleva el color de una Gema del Infinito.
+   PICTURE: la malla de pósters, con estados vista / saltada / bloqueada / siguiente.
+   COLOUR and TYPE: noche morada cósmica; verde Tiempo = vista, naranjo Alma = saltada, morado Poder = siguiente. Anton + Inter.
+   LAYOUT: cabecera nebulosa, barra de estado, malla con scroll horizontal. */
+:root{color-scheme:dark;--bg:#120a20;--col:#1b1030;--card:#24173d;--line:#3b2a5e;--ink:#f3eeff;--mut:#ab9fcc;--pur:#b26bff;--grn:#2fd07a;--ora:#ff9d2e;--red:#ff4d63;--yel:#ffd23f;--blu:#5f8dff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:focus-visible,textarea:focus-visible,label:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--red);color:#fff;padding:22px max(4vw,16px) 20px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 28px}
-.top h1{font-size:clamp(32px,5vw,48px)}
-.top p{margin:4px 0 0;max-width:60ch;opacity:.92;font-size:15px}
-.seg{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px}
+.top{position:relative;overflow:hidden;padding:26px max(4vw,16px) 22px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 28px;
+ background:radial-gradient(60% 140% at 8% 0%,#6b2bd9 0%,transparent 60%),radial-gradient(45% 120% at 70% 110%,#0f7a52 0%,transparent 60%),radial-gradient(40% 120% at 100% 0%,#a3162f 0%,transparent 60%),#1e0f3a;border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(34px,5.4vw,52px);color:#fff}
+.top p{margin:6px 0 0;max-width:58ch;color:#e4dafc;font-size:15px}
+.gems{display:flex;gap:8px;margin-bottom:10px}
+.gems svg{width:18px;height:22px;filter:drop-shadow(0 0 6px currentColor)}
+.seg{display:flex;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px}
 .seg button{border:0;background:none;color:#fff;padding:10px 16px;border-radius:999px;min-height:44px;font-weight:600;font-size:15px}
-.seg button[aria-pressed=true]{background:#fff;color:var(--red)}
+.seg button[aria-pressed=true]{background:var(--pur);color:#160a2b}
 </style>
 <header class="top">
   <div>
+    <div class="gems" aria-hidden="true" id="gems"></div>
     <h1>Malla del MCU</h1>
-    <p>Marca lo que ya viste. Elige el orden y la malla te muestra qué sigue, qué te saltaste y qué conviene ver antes de cada entrega.</p>
+    <p>Toca una película o serie para marcarla como vista. Lo que depende de otra entrega queda bloqueado hasta que la marques.</p>
   </div>
   <div class="seg" role="group" aria-label="Orden">
     <button id="mRel" aria-pressed="true">Orden de estreno</button>
@@ -47,99 +50,96 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outlin
 <style>
 .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 28px;align-items:center;padding:16px max(4vw,16px);border-bottom:1px solid var(--line)}
 .pct{display:flex;align-items:center;gap:12px}
-.pct b{font-family:Anton,sans-serif;font-weight:400;font-size:44px;line-height:1;color:var(--red2)}
-.pct small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
-.meter{height:8px;background:var(--line);border-radius:9px;overflow:hidden;width:150px;margin-top:6px}
-.meter i{display:block;height:100%;background:var(--red);border-radius:9px;transition:width .3s}
+.pct b{font-family:Anton,sans-serif;font-weight:400;font-size:46px;line-height:1;color:var(--grn)}
+.pct small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.meter{height:8px;background:var(--line);border-radius:9px;overflow:hidden;width:160px;margin-top:6px;display:flex}
+.meter i{display:block;height:100%;transition:width .3s}
 .msg{font-size:15px}
-.msg strong{font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:13px;min-height:32px}
-.chip.go{border-color:var(--gold);background:var(--gold);color:#18110f;font-weight:600}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;min-height:34px}
+.chip.go{border-color:var(--pur);background:var(--pur);color:#160a2b;font-weight:700}
 .filt{display:flex;flex-wrap:wrap;gap:6px;justify-content:end}
 .filt button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;min-height:40px;font-size:14px}
 .filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:900px){.bar{grid-template-columns:auto minmax(0,1fr)}.filt{grid-column:1/-1;justify-content:start}}
 @media(max-width:600px){.bar{grid-template-columns:1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px max(4vw,16px) 0;font-size:13px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:2px solid var(--line)}
+.legend .l1::before{border-color:var(--grn);background:var(--grn)}
+.legend .l3::before{border-color:var(--pur);box-shadow:0 0 6px var(--pur)}
+.legend .l4::before{background:var(--line)}
 </style>
 <section class="bar" aria-live="polite">
-  <div class="pct"><b id="pct">0%</b><div><small id="cnt">0 de 0 vistas</small><div class="meter"><i id="met" style="width:0"></i></div></div></div>
+  <div class="pct"><b id="pct">0%</b><div><small id="cnt"></small><div class="meter"><i id="mG" style="background:var(--grn);width:0"></i></div></div></div>
   <div class="msg" id="msg"></div>
   <div class="filt" role="group" aria-label="Qué incluir" id="filt"></div>
 </section>
+<div class="legend"><span class="l1">Vista</span><span class="l3">Siguiente que te toca</span><span class="l4">Bloqueada: falta resolver algo antes</span></div>
 
 <style>
-.malla{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(212px,1fr);gap:12px;overflow-x:auto;padding:18px max(4vw,16px) 26px;scroll-snap-type:x proximity;align-items:start}
-.col{background:var(--col);border-radius:14px;padding:12px;scroll-snap-align:start}
-.col h2{font-size:24px;color:var(--red2)}
-.col .sub{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.malla{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(232px,1fr);gap:12px;overflow-x:auto;padding:14px max(4vw,16px) 28px;scroll-snap-type:x proximity;align-items:start}
+.col{--g:var(--pur);background:var(--col);border-radius:14px;padding:12px;scroll-snap-align:start;border-top:3px solid var(--g)}
+.col h2{font-size:25px;color:var(--g)}
+.col .sub{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;margin:2px 0 4px}
 .col .sub b{color:var(--ink);font-weight:600;white-space:nowrap}
-.card{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px;margin-top:8px;position:relative;transition:opacity .15s,transform .15s}
+.card{cursor:pointer;-webkit-tap-highlight-color:transparent;display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:start;border:2px solid var(--line);background:var(--card);border-radius:11px;padding:8px;margin-top:8px;transition:border-color .2s,box-shadow .2s}
 .ph{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,var(--line),var(--col))}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.9);opacity:.75;transition:filter .2s,opacity .2s}
-.card.seen .ph img,.card:hover .ph img,.card:focus-visible .ph img{filter:none;opacity:1}
-.card .n{position:absolute;left:4px;top:4px;width:23px;height:23px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:11px;font-weight:700;display:grid;place-items:center;color:var(--mut);z-index:1}
-.malla.big{grid-auto-columns:minmax(190px,1fr)}
-.malla.big .card{grid-template-columns:1fr;gap:8px}
-.malla.big .card .n{width:28px;height:28px;font-size:12px;left:6px;top:6px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.85);transition:filter .25s,opacity .25s}
+.card .n{position:absolute;left:4px;top:4px;min-width:23px;height:23px;padding:0 4px;border-radius:12px;background:rgba(18,10,32,.85);font-size:11px;font-weight:700;display:grid;place-items:center;color:var(--ink);z-index:1}
 .card b{display:block;font-weight:600;font-size:14.5px;line-height:1.25}
 .card small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
-.card .need{color:var(--red2);font-size:12.5px;margin-top:3px;display:block}
-.card .tag{font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-left:4px;white-space:nowrap}
-.card.seen{background:var(--red);border-color:var(--red);color:#fff}
-.card.seen small{color:rgba(255,255,255,.82)}
-.card.seen .n{background:#fff;border-color:#fff;color:var(--red)}
-.card.seen .n::after{content:"✓"}.card.seen .n span{display:none}
-.card.skip{border-style:dashed;border-color:var(--red2)}
-.card.skip .tag{background:var(--red2);color:#fff}
-.card.next{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold);animation:pulse 1.8s ease-in-out infinite}
-.card.next .tag{background:var(--gold);color:#18110f}
-.card.up{background:repeating-linear-gradient(135deg,var(--card) 0 8px,var(--col) 8px 16px);cursor:default;border-style:dashed}
+.tag{font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.need{display:block;font-size:12.5px;color:var(--red);margin-top:4px;font-weight:500}
+.card.seen{border-color:var(--grn)}
+.card.seen .ph img{filter:none}
+.card.seen .n{background:var(--grn);color:#08261a}
+.card.next{border-color:var(--pur);box-shadow:0 0 0 1px var(--pur),0 0 18px color-mix(in srgb,var(--pur) 55%,transparent);animation:glow 2.2s ease-in-out infinite}
+.card.next .tag{background:var(--pur);color:#160a2b}
+@keyframes glow{50%{box-shadow:0 0 0 1px var(--pur),0 0 30px color-mix(in srgb,var(--pur) 80%,transparent)}}
+.card.lock{opacity:.62;cursor:not-allowed}
+.card:not(.lock):not(.up):hover{border-color:color-mix(in srgb,var(--grn) 50%,var(--line))}
+.card:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.card.up{cursor:default}
+.card.lock .ph img{filter:grayscale(1) brightness(.45)}
+.card.up{border-style:dashed;background:repeating-linear-gradient(135deg,var(--card) 0 8px,var(--col) 8px 16px)}
+.tag.tv{background:var(--grn);color:#08261a}
 .card.up .tag{background:var(--ink);color:var(--bg)}
-@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 45%,transparent)}}
-.malla.hl .card{opacity:.32}
-.malla.hl .card.on,.malla.hl .card.pre,.malla.hl .card.post{opacity:1}
-.malla.hl .card.pre{outline:2px solid var(--ink);outline-offset:1px}
-.malla.hl .card.post{outline:2px dashed var(--ink);outline-offset:1px}
-.card.flash{transform:scale(1.04)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 max(4vw,16px);font-size:13px;color:var(--mut)}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--line);background:var(--card)}
-.legend .l1::before{background:var(--red);border-color:var(--red)}
-.legend .l2::before{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
-.legend .l3::before{border-style:dashed;border-color:var(--red2)}
-.legend .l4::before{outline:2px solid var(--ink)}
+.card.flash{box-shadow:0 0 0 3px var(--yel)}
+.malla.big{grid-auto-columns:minmax(200px,1fr)}
+.malla.big .card{grid-template-columns:1fr;gap:8px}
+@media(max-width:600px){.malla{grid-auto-columns:78vw}}
+.malla.big .card .n{min-width:28px;height:28px;font-size:12px;left:6px;top:6px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);max-width:min(92vw,460px);background:#2c1c4b;border:1px solid var(--pur);color:var(--ink);padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
-<div class="legend">
-  <span class="l1">Vista</span><span class="l2">Siguiente que te toca</span><span class="l3">Te la saltaste</span><span class="l4">Al pasar el cursor: lo que conviene ver antes (línea) y lo que desbloquea (punteado)</span>
-</div>
 <main class="malla" id="malla" aria-label="Malla de películas y series"></main>
+<div id="toast" role="status"></div>
 
 <style>
 .foot{padding:8px max(4vw,16px) 40px;display:grid;gap:14px;max-width:900px;font-size:14px;color:var(--mut)}
-.foot details{background:var(--col);border-radius:12px;padding:12px 14px;color:var(--ink)}
+.foot details{background:var(--col);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink)}
 .foot summary{cursor:pointer;font-weight:600;min-height:28px}
-.foot textarea{width:100%;min-height:70px;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--ink);margin:8px 0}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;min-height:44px;margin:0 6px 6px 0;font-size:14px}
+.foot textarea{width:100%;min-height:60px;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--ink);margin:8px 0}
+.btn{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;min-height:44px;margin:0 6px 6px 0;font-size:14px;cursor:pointer}
+.btn.pri{background:var(--pur);color:#160a2b;border-color:var(--pur);font-weight:600}
 .btn.red{background:var(--red);color:#fff;border-color:var(--red)}
-#note{font-size:13px;color:var(--mut)}
+.foot .note{font-size:13px;color:var(--mut)}
 </style>
 <footer class="foot">
   <details id="pdet" hidden>
-    <summary>Pósters (TMDB)</summary>
-    <p style="margin:8px 0 0">Modo administrador. Pega tu API key de TMDB para buscar los pósters de nuevo o agregar los que falten. La key queda guardada solo en este navegador y nunca se sube al sitio.</p>
+    <summary>Pósters (TMDB) · modo administrador</summary>
+    <p style="margin:8px 0 0">Pega tu API key de TMDB para buscar los pósters de nuevo o agregar los que falten. La key queda guardada solo en este navegador y nunca se sube al sitio.</p>
     <textarea id="key" aria-label="API key de TMDB" spellcheck="false" style="min-height:44px"></textarea>
-    <button class="btn red" id="bPost">Cargar pósters</button><button class="btn" id="bRe">Volver a buscarlos todos</button>
-    <p style="margin:10px 0 6px">Para el dueño del sitio: descarga este archivo y súbelo junto a index.html para que cualquiera vea los pósters sin key.</p>
-    <button class="btn" id="bPJson">Descargar posters.json</button>
-    <div id="pnote"></div>
+    <button class="btn pri" id="bPost">Cargar pósters</button><button class="btn" id="bRe">Volver a buscarlos todos</button><button class="btn" id="bPJson">Descargar posters.json</button>
+    <div class="note" id="pnote"></div>
   </details>
   <details>
     <summary>Respaldo y reinicio</summary>
-    <p style="margin:8px 0 0">Tu avance se guarda solo en este navegador y no se borra al cerrar ni recargar la página. Para no perderlo si borras los datos del navegador, o para llevarlo a otro equipo, descarga un archivo de respaldo o copia el código.</p>
-    <button class="btn red" id="bDown">Descargar respaldo</button><label class="btn" for="fUp" style="display:inline-flex;align-items:center">Cargar respaldo</label><input type="file" id="fUp" accept=".json,application/json" hidden>
+    <p style="margin:8px 0 0">Tu avance se guarda en este navegador y no se borra al cerrar ni recargar la página. Para no perderlo si borras los datos del navegador, o para llevarlo a otro equipo, descarga un archivo de respaldo o copia el código.</p>
+    <button class="btn pri" id="bDown">Descargar respaldo</button><label class="btn" for="fUp" tabindex="0">Cargar respaldo</label><input type="file" id="fUp" accept=".json,application/json" hidden>
     <textarea id="code" aria-label="Código de respaldo" spellcheck="false"></textarea>
     <button class="btn" id="bCopy">Copiar código</button><button class="btn" id="bLoad">Restaurar desde el código</button><button class="btn" id="bReset">Borrar todo</button>
-    <div id="note"></div>
+    <div class="note" id="note"></div>
   </details>
   <p>Incluye películas y series de Marvel Studios (Disney+), hasta Avengers: Secret Wars. El orden cronológico es aproximado y sigue la línea de tiempo de Disney+; las historias de otras realidades (Loki, What If…?, X-Men '97) van en una columna aparte. Las series de Netflix y Agentes de S.H.I.E.L.D. no están incluidas.</p>
   <p>Pósters e información de TMDB. Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica.</p>
@@ -213,12 +213,14 @@ bnd|Spider-Man: Un nuevo día|2026-07-31|p|6|nwh
 vq|VisionQuest|2026-10-14|s|6|wv agatha
 doom|Avengers: Doomsday|2026-12-18|p|6|ff thunder loki2
 sw|Avengers: Secret Wars|2027-12-17|p|6|doom`;
+const EN={im1:'Iron Man',hulk:'The Incredible Hulk',im2:'Iron Man 2',thor:'Thor',cap1:'Captain America: The First Avenger',av1:'The Avengers',im3:'Iron Man 3',tdw:'Thor: The Dark World',tws:'Captain America: The Winter Soldier',gotg:'Guardians of the Galaxy',aou:'Avengers: Age of Ultron',antman:'Ant-Man',cw:'Captain America: Civil War',ds:'Doctor Strange',gotg2:'Guardians of the Galaxy Vol. 2',hoc:'Spider-Man: Homecoming',rag:'Thor: Ragnarok',bp:'Black Panther',iw:'Avengers: Infinity War',aatw:'Ant-Man and the Wasp',cm:'Captain Marvel',eg:'Avengers: Endgame',ffh:'Spider-Man: Far From Home',wv:'WandaVision',fws:'The Falcon and the Winter Soldier',loki1:'Loki',bw:'Black Widow',wi1:'What If...?',shang:'Shang-Chi and the Legend of the Ten Rings',eternals:'Eternals',hawkeye:'Hawkeye',nwh:'Spider-Man: No Way Home',mk:'Moon Knight',mom:'Doctor Strange in the Multiverse of Madness',msm:'Ms. Marvel',tlt:'Thor: Love and Thunder',sh:'She-Hulk: Attorney at Law',wbn:'Werewolf by Night',wf:'Black Panther: Wakanda Forever',holiday:'The Guardians of the Galaxy Holiday Special',quant:'Ant-Man and the Wasp: Quantumania',gotg3:'Guardians of the Galaxy Vol. 3',si:'Secret Invasion',loki2:'Loki',marvels:'The Marvels',wi2:'What If...?',echo:'Echo',xmen:"X-Men '97",dpw:'Deadpool & Wolverine',agatha:'Agatha All Along',wi3:'What If...?',yfnsm:'Your Friendly Neighborhood Spider-Man',bnw:'Captain America: Brave New World',dd:'Daredevil: Born Again',thunder:'Thunderbolts*',ironheart:'Ironheart',eyes:'Eyes of Wakanda',zombies:'Marvel Zombies',ff:'The Fantastic Four: First Steps',wonder:'Wonder Man',dd2:'Daredevil: Born Again',punisher:'The Punisher: One Last Kill',bnd:'Spider-Man: Brand New Day',vq:'VisionQuest',doom:'Avengers: Doomsday',sw:'Avengers: Secret Wars'};
 const D=RAW.split('\n').map(l=>{const[id,t,d,k,ph,r]=l.split('|');return{id,t,d,k,ph:+ph,req:r?r.split(' '):[]}});
 const M=Object.fromEntries(D.map(x=>[x.id,x]));
 const POST={};D.forEach(x=>x.req.forEach(r=>(POST[r]=POST[r]||[]).push(x.id)));
 const K={p:'Película',s:'Serie',a:'Animada',e:'Especial'};
 const KP={p:'Películas',s:'Series',a:'Animadas',e:'Especiales'};
 const PH={1:'2008 – 2012',2:'2013 – 2015',3:'2016 – 2019',4:'2021 – 2022',5:'2023 – 2025',6:'2025 – 2027'};
+const GEM=['var(--red)','var(--ora)','var(--yel)','var(--grn)','var(--pur)','var(--blu)'];
 const CHR=[
  ['El pasado','antes de 2008','eyes cap1 cm'],
  ['Primeros héroes','2010 – 2012','im1 im2 hulk thor av1'],
@@ -233,21 +235,36 @@ const CHR=[
 const now=new Date();
 const TODAY=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
 const up=id=>M[id].d>TODAY;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>{const[y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
+const list=a=>a.length<3?a.join(' y '):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+
+$('gems').innerHTML=GEM.map(c=>`<svg viewBox="0 0 18 22" style="color:${c}"><path d="M9 1 17 7 14 20H4L1 7z" fill="currentColor"/><path d="M9 1 5 7h8z" fill="#fff" opacity=".45"/></svg>`).join('');
+
+/* Estado: vistas (seen) y saltadas (sk) */
 const KEY='mcu-malla-v1';
 let S={seen:new Set(),mode:'rel',f:{p:true,s:true,a:true,e:true},big:false};
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S.seen=new Set((o.seen||[]).filter(i=>M[i]));if(o.mode==='chr')S.mode='chr';if(o.f)Object.assign(S.f,o.f);S.big=!!o.big}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({seen:[...S.seen],mode:S.mode,f:S.f,big:S.big}))}catch(e){}};
-/* Pósters desde TMDB: título en inglés para buscar, año de la serie y temporada cuando aplica */
-const EN={im1:'Iron Man',hulk:'The Incredible Hulk',im2:'Iron Man 2',thor:'Thor',cap1:'Captain America: The First Avenger',av1:'The Avengers',im3:'Iron Man 3',tdw:'Thor: The Dark World',tws:'Captain America: The Winter Soldier',gotg:'Guardians of the Galaxy',aou:'Avengers: Age of Ultron',antman:'Ant-Man',cw:'Captain America: Civil War',ds:'Doctor Strange',gotg2:'Guardians of the Galaxy Vol. 2',hoc:'Spider-Man: Homecoming',rag:'Thor: Ragnarok',bp:'Black Panther',iw:'Avengers: Infinity War',aatw:'Ant-Man and the Wasp',cm:'Captain Marvel',eg:'Avengers: Endgame',ffh:'Spider-Man: Far From Home',wv:'WandaVision',fws:'The Falcon and the Winter Soldier',loki1:'Loki',bw:'Black Widow',wi1:'What If...?',shang:'Shang-Chi and the Legend of the Ten Rings',eternals:'Eternals',hawkeye:'Hawkeye',nwh:'Spider-Man: No Way Home',mk:'Moon Knight',mom:'Doctor Strange in the Multiverse of Madness',msm:'Ms. Marvel',tlt:'Thor: Love and Thunder',sh:'She-Hulk: Attorney at Law',wbn:'Werewolf by Night',wf:'Black Panther: Wakanda Forever',holiday:'The Guardians of the Galaxy Holiday Special',quant:'Ant-Man and the Wasp: Quantumania',gotg3:'Guardians of the Galaxy Vol. 3',si:'Secret Invasion',loki2:'Loki',marvels:'The Marvels',wi2:'What If...?',echo:'Echo',xmen:"X-Men '97",dpw:'Deadpool & Wolverine',agatha:'Agatha All Along',wi3:'What If...?',yfnsm:'Your Friendly Neighborhood Spider-Man',bnw:'Captain America: Brave New World',dd:'Daredevil: Born Again',thunder:'Thunderbolts*',ironheart:'Ironheart',eyes:'Eyes of Wakanda',zombies:'Marvel Zombies',ff:'The Fantastic Four: First Steps',wonder:'Wonder Man',dd2:'Daredevil: Born Again',punisher:'The Punisher: One Last Kill',bnd:'Spider-Man: Brand New Day',vq:'VisionQuest',doom:'Avengers: Doomsday',sw:'Avengers: Secret Wars'};
-const SEASON={loki1:1,loki2:2,wi1:1,wi2:2,wi3:3,dd:1,dd2:2};
+const fromObj=o=>{S.seen=new Set([...(o.seen||[]),...(o.sk||[])].filter(i=>M[i]));if(o.mode==='chr'||o.mode==='rel')S.mode=o.mode;if(o.f)Object.assign(S.f,o.f);S.big=!!o.big};
+const toObj=()=>({app:'malla-mcu',v:3,seen:[...S.seen],mode:S.mode,f:S.f,big:S.big});
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)fromObj(o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(toObj()))}catch(e){}};
+const done=id=>S.seen.has(id);
+const reqs=id=>M[id].req.filter(r=>S.f[M[r].k]);
+const missing=id=>reqs(id).filter(r=>!done(r));
+const locked=id=>!done(id)&&missing(id).length>0;
+
+/* Pósters */
+const EN_SEASON={loki1:1,loki2:2,wi1:1,wi2:2,wi3:3,dd:1,dd2:2};
 const SHOWYEAR={loki2:'2021',wi2:'2021',wi3:'2021',dd2:'2025'};
 const PKEY='mcu-posters-v1',KKEY='mcu-tmdb-key';
 let P={};try{P=JSON.parse(localStorage.getItem(PKEY)||'{}')||{}}catch(e){}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=d=>{const[y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
-const $=id=>document.getElementById(id);
+const okPath=v=>typeof v==='string'&&/^\/[\w.-]+$/.test(v);
+
 const malla=$('malla');
+let toastT;
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3200)};
 
 function groups(){
   const g=S.mode==='rel'?[1,2,3,4,5,6].map(p=>({n:'Fase '+p,s:PH[p],ids:D.filter(x=>x.ph===p).sort((a,b)=>a.d<b.d?-1:1).map(x=>x.id)})):CHR;
@@ -255,71 +272,76 @@ function groups(){
 }
 function render(){
   const G=groups(),seq=G.flatMap(c=>c.ids),pos={};seq.forEach((i,n)=>pos[i]=n+1);
-  let last=-1;seq.forEach((i,n)=>{if(S.seen.has(i))last=n});
-  const skipped=seq.slice(0,last+1).filter(i=>!S.seen.has(i)&&!up(i));
-  const sk=new Set(skipped);
-  const next=seq.find(i=>!S.seen.has(i)&&!up(i));
-  const avail=seq.filter(i=>!up(i)),seenN=avail.filter(i=>S.seen.has(i)).length;
-  malla.innerHTML=G.map(c=>{
-    const done=c.ids.filter(i=>S.seen.has(i)).length;
-    return `<section class="col"><h2>${esc(c.n)}</h2><div class="sub"><span>${esc(c.s)}</span><b>${done} de ${c.ids.length}</b></div>`+
-    c.ids.map(i=>{const x=M[i],u=up(i),seen=S.seen.has(i);
-      const miss=seen?[]:x.req.filter(r=>!S.seen.has(r));
-      const cls=['card',seen&&'seen',u&&'up',sk.has(i)&&'skip',i===next&&'next'].filter(Boolean).join(' ');
-      const tag=u?'<span class="tag">Estreno '+fmt(x.d)+'</span>':sk.has(i)?'<span class="tag">Saltada</span>':i===next?'<span class="tag">Siguiente</span>':'';
-      const p=P[i]?`<img src="https://image.tmdb.org/t/p/${S.big?'w342':'w154'}${esc(P[i])}" alt="" loading="lazy">`:'';
-      return `<button class="${cls}" data-id="${i}" aria-pressed="${seen}" ${u?'aria-disabled="true"':''}><span class="ph"><span class="n"><span>${pos[i]}</span></span>${p}</span><span><b>${esc(x.t)}</b><small>${x.d.slice(0,4)} · ${K[x.k]}${tag}</small>${miss.length&&!u?`<span class="need">Antes: ${miss.slice(0,2).map(r=>esc(M[r].t)).join(', ')}${miss.length>2?' y '+(miss.length-2)+' más':''}</span>`:''}</span></button>`}).join('')+'</section>'}).join('');
+  const next=seq.find(i=>!done(i)&&!up(i)&&!locked(i));
+  malla.innerHTML=G.map((c,ci)=>{
+    const ok=c.ids.filter(done).length;
+    return `<section class="col" style="--g:${GEM[ci%GEM.length]}"><h2>${esc(c.n)}</h2><div class="sub"><span>${esc(c.s)}</span><b>${ok} de ${c.ids.length}</b></div>`+
+    c.ids.map(i=>{const x=M[i],u=up(i),sn=S.seen.has(i),lk=!u&&locked(i);
+      const cls=['card',sn&&'seen',lk&&'lock',u&&'up',i===next&&'next'].filter(Boolean).join(' ');
+      const tag=u?`<span class="tag">Estreno ${fmt(x.d)}</span>`:sn?'<span class="tag tv">✓ Vista</span>':i===next?'<span class="tag">Siguiente</span>':'';
+      const img=P[i]?`<img src="https://image.tmdb.org/t/p/${S.big?'w342':'w154'}${esc(P[i])}" alt="" loading="lazy">`:'';
+      const need=lk?`<span class="need">Debes ver: ${esc(list(missing(i).map(r=>M[r].t)))}</span>`:'';
+      return `<article class="${cls}" data-id="${i}" ${u?'':`role="button" tabindex="0" aria-pressed="${sn}"`} ${lk?'aria-disabled="true"':''}><div class="ph"><span class="n">${pos[i]}</span>${img}</div><div><b>${esc(x.t)}</b><small>${x.d.slice(0,4)} · ${K[x.k]}${tag}</small>${need}</div></article>`}).join('')+'</section>'}).join('');
   malla.classList.toggle('big',S.big);
-  const pc=avail.length?Math.round(seenN*100/avail.length):0;
-  $('pct').textContent=pc+'%';$('cnt').textContent=seenN+' de '+avail.length+' estrenadas vistas';$('met').style.width=pc+'%';
+  const rel=seq.filter(i=>!up(i)),nS=rel.filter(i=>S.seen.has(i)).length;
+  const pS=rel.length?nS*100/rel.length:0;
+  $('pct').textContent=Math.round(pS)+'%';
+  $('cnt').textContent=`${nS} de ${rel.length} estrenadas vistas`;
+  $('mG').style.width=pS+'%';
+  let last=-1;seq.forEach((i,n)=>{if(done(i))last=n});
+  const pend=seq.slice(0,last).filter(i=>!done(i)&&!up(i));
   const ord=S.mode==='rel'?'de estreno':'cronológico';
-  let h='';
-  if(!seenN)h=`Aún no marcas nada. En orden ${ord} se parte con <strong>${esc(M[next].t)}</strong>.`;
-  else if(!next)h=`<strong>Viste todo lo estrenado.</strong> Lo que viene: ${seq.filter(up).map(i=>esc(M[i].t)+' ('+fmt(M[i].d)+')').join(', ')||'nada anunciado en esta lista'}.`;
-  else if(!skipped.length)h=`<strong>Vas en orden ${ord}.</strong> Te toca la n.º ${pos[next]}:`;
-  else h=`<strong>Te saltaste ${skipped.length} ${skipped.length===1?'entrega':'entregas'}</strong> antes de ${esc(M[seq[last]].t)}, que es la última que marcaste en orden ${ord}.`;
+  let h;
+  if(nS===0)h=next?`Aún no marcas nada. En orden ${ord} se parte con <strong>${esc(M[next].t)}</strong>.`:'';
+  else if(!next)h=pend.length?`Te quedan pendientes que desbloquean el resto.`:`<strong>Viste todo lo estrenado.</strong> Lo que viene: ${esc(list(seq.filter(up).map(i=>M[i].t+' ('+fmt(M[i].d)+')')))}.`;
+  else if(!pend.length)h=`<strong>Vas al día en orden ${ord}.</strong>`;
+  else h=`<strong>Te ${pend.length===1?'queda 1 pendiente':'quedan '+pend.length+' pendientes'}</strong> antes de ${esc(M[seq[last]].t)}.`;
   const chips=[];
   if(next)chips.push(`<button class="chip go" data-go="${next}">Siguiente: ${esc(M[next].t)}</button>`);
-  skipped.filter(i=>i!==next).slice(0,6).forEach(i=>chips.push(`<button class="chip" data-go="${i}">${esc(M[i].t)}</button>`));
-  if(skipped.length>7)chips.push(`<span class="chip">y ${skipped.length-7} más</span>`);
+  pend.filter(i=>i!==next).slice(0,6).forEach(i=>chips.push(`<button class="chip" data-go="${i}">${esc(M[i].t)}</button>`));
+  if(pend.length>7)chips.push(`<span class="chip">y ${pend.length-7} más</span>`);
   $('msg').innerHTML=h+(chips.length?'<div class="chips">'+chips.join('')+'</div>':'');
   $('mRel').setAttribute('aria-pressed',S.mode==='rel');$('mChr').setAttribute('aria-pressed',S.mode==='chr');
   $('filt').innerHTML=Object.keys(KP).map(k=>`<button data-k="${k}" aria-pressed="${S.f[k]}">${KP[k]}</button>`).join('')+`<button data-big="1" aria-pressed="${S.big}">Pósters grandes</button>`;
   $('code').value=[...S.seen].join(',');
 }
-function hl(id){
-  malla.querySelectorAll('.on,.pre,.post').forEach(e=>e.classList.remove('on','pre','post'));
-  if(!id){malla.classList.remove('hl');return}
-  const set=(ids,c)=>ids.forEach(i=>{const e=malla.querySelector(`[data-id="${i}"]`);if(e)e.classList.add(c)});
-  set([id],'on');set(M[id].req,'pre');set(POST[id]||[],'post');malla.classList.add('hl');
+function go(id){const e=malla.querySelector(`[data-id="${id}"]`);if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),900)}
+
+function toggle(card){
+  const id=card.dataset.id;if(up(id))return;
+  if(locked(id)){toast('Primero marca: '+list(missing(id).map(r=>M[r].t))+'.');return}
+  if(S.seen.has(id)){
+    const dep=(POST[id]||[]).filter(d=>S.f[M[d].k]&&done(d));
+    if(dep.length){toast('Para desmarcar '+M[id].t+', primero desmarca: '+list(dep.map(d=>M[d].t))+'.');return}
+    S.seen.delete(id);
+  }else S.seen.add(id);
+  save();render();
+  const n=malla.querySelector(`[data-id="${id}"]`);if(n)n.focus({preventScroll:true});
 }
-function go(id){const e=malla.querySelector(`[data-id="${id}"]`);if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});e.focus({preventScroll:true});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),500)}
-malla.addEventListener('click',ev=>{const c=ev.target.closest('.card');if(!c)return;const id=c.dataset.id;if(up(id))return;
-  S.seen.has(id)?S.seen.delete(id):S.seen.add(id);save();render();const n=malla.querySelector(`[data-id="${id}"]`);if(n)n.focus({preventScroll:true})});
-malla.addEventListener('mouseover',ev=>{const c=ev.target.closest('.card');hl(c?c.dataset.id:null)});
-malla.addEventListener('mouseleave',()=>hl(null));
-malla.addEventListener('focusin',ev=>{const c=ev.target.closest('.card');if(c)hl(c.dataset.id)});
-malla.addEventListener('focusout',()=>hl(null));
+malla.addEventListener('click',ev=>{const c=ev.target.closest('.card');if(c)toggle(c)});
+malla.addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return;const c=ev.target.closest('.card');if(c){ev.preventDefault();toggle(c)}});
 $('msg').addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b)go(b.dataset.go)});
 $('mRel').onclick=()=>{S.mode='rel';save();render()};
 $('mChr').onclick=()=>{S.mode='chr';save();render()};
 $('filt').addEventListener('click',ev=>{if(ev.target.closest('[data-big]')){S.big=!S.big;save();render();return}const b=ev.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;S.f[k]=!S.f[k];if(!Object.values(S.f).some(Boolean))S.f[k]=true;save();render()});
+
+/* Respaldo */
 const note=t=>{$('note').textContent=t};
-$('bCopy').onclick=()=>{const v=$('code').value;try{navigator.clipboard.writeText(v).then(()=>note('Código copiado.'),()=>{$('code').select();note('Selecciona y copia el código a mano.')})}catch(e){$('code').select();note('Selecciona y copia el código a mano.')}};
-$('bLoad').onclick=()=>{const ids=$('code').value.split(/[\s,]+/).filter(i=>M[i]);S.seen=new Set(ids);save();render();note(ids.length+' entregas restauradas.')};
-$('bDown').onclick=()=>{
-  const data={app:'malla-mcu',v:1,fecha:TODAY,seen:[...S.seen],mode:S.mode,f:S.f,big:S.big};
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
-  a.download='malla-mcu-respaldo-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  note('Respaldo descargado ('+S.seen.size+' entregas).')};
+const dl=(name,obj)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('bDown').onclick=()=>{dl('malla-mcu-respaldo-'+TODAY+'.json',{...toObj(),fecha:TODAY});note('Respaldo descargado.')};
 $('fUp').onchange=async ev=>{const file=ev.target.files[0];ev.target.value='';if(!file)return;
-  try{const o=JSON.parse(await file.text());if(o.app!=='malla-mcu'||!Array.isArray(o.seen))throw 0;
-    S.seen=new Set(o.seen.filter(i=>M[i]));if(o.mode==='chr'||o.mode==='rel')S.mode=o.mode;if(o.f)Object.assign(S.f,o.f);S.big=!!o.big;save();render();note('Respaldo cargado: '+S.seen.size+' entregas.')}
+  try{const o=JSON.parse(await file.text());if(o.app!=='malla-mcu'||!Array.isArray(o.seen))throw 0;fromObj(o);save();render();note('Respaldo cargado: '+S.seen.size+' vistas.')}
   catch(e){note('Ese archivo no es un respaldo de la malla.')}};
-try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+$('bCopy').onclick=()=>{const v=$('code').value;try{navigator.clipboard.writeText(v).then(()=>note('Código copiado.'),()=>{$('code').select();note('Selecciona y copia el código a mano.')})}catch(e){$('code').select();note('Selecciona y copia el código a mano.')}};
+$('bLoad').onclick=()=>{const v=$('code').value.trim();let o;
+  try{o=JSON.parse(v)}catch(e){o={seen:v.split(/[\s,]+/)}}
+  S.seen=new Set([...(o.seen||[]),...(o.sk||[])].filter(i=>M[i]));save();render();note('Restaurado: '+S.seen.size+' vistas.')};
 let armed=false;
 $('bReset').onclick=()=>{if(!armed){armed=true;$('bReset').textContent='Confirmar: borrar todo';$('bReset').classList.add('red');note('Vuelve a pulsar para borrar tu avance.');return}
   armed=false;S.seen.clear();save();render();$('bReset').textContent='Borrar todo';$('bReset').classList.remove('red');note('Avance borrado.')};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* TMDB (solo modo administrador) */
 const pnote=t=>{$('pnote').textContent=t};
 let busy=false;
 async function tmdb(key,path,params){
@@ -341,12 +363,11 @@ async function findPoster(key,id){
     let s=(norm(r.original_title||r.original_name)===norm(q)||norm(r.title||r.name)===norm(q))?3:0;
     if(y===year)s+=2;else if(y&&Math.abs(+y-+year)<=1)s+=1;
     if((r.media_type==='tv')===wantTV)s+=1;
-    s-=n*0.01;
-    if(s>bs){bs=s;best=r}
+    s-=n*0.01;if(s>bs){bs=s;best=r}
   });
   if(!best)return null;
-  if(best.media_type==='tv'&&SEASON[id]){
-    try{const se=await tmdb(key,'/tv/'+best.id+'/season/'+SEASON[id],{language:'es-MX'});if(se.poster_path)return se.poster_path}catch(e){if(e.message==='auth')throw e}
+  if(best.media_type==='tv'&&EN_SEASON[id]){
+    try{const se=await tmdb(key,'/tv/'+best.id+'/season/'+EN_SEASON[id],{language:'es-MX'});if(se.poster_path)return se.poster_path}catch(e){if(e.message==='auth')throw e}
   }
   return best.poster_path||null;
 }
@@ -356,36 +377,29 @@ async function loadPosters(all){
   if(!key){pnote('Primero pega tu API key de TMDB.');return}
   try{localStorage.setItem(KKEY,key)}catch(e){}
   const todo=D.map(x=>x.id).filter(i=>all||!P[i]);
-  if(!todo.length){pnote('Ya tienes todos los pósters. Usa "Volver a buscarlos todos" si quieres actualizarlos.');return}
-  busy=true;let done=0,miss=[],stop='';
+  if(!todo.length){pnote('Ya están todos los pósters. Usa "Volver a buscarlos todos" para actualizarlos.');return}
+  busy=true;let n=0,miss=[],stop='';const q=todo.slice();
   pnote('Buscando pósters… 0 de '+todo.length);
-  const q=todo.slice();
   const worker=async()=>{while(q.length&&!stop){const id=q.shift();
-    try{const p=await findPoster(key,id);if(p&&/^\/[\w.-]+$/.test(p)){P[id]=p}else miss.push(M[id].t)}
-    catch(e){stop=e.message==='auth'?'La key no es válida. Revisa que la copiaste completa.':'No se pudo conectar con TMDB. Abre este archivo en tu navegador (no dentro de Claude) y revisa tu conexión.'}
-    done++;pnote('Buscando pósters… '+done+' de '+todo.length);if(done%6===0){saveP();render()}}};
+    try{const p=await findPoster(key,id);if(okPath(p))P[id]=p;else miss.push(M[id].t)}
+    catch(e){stop=e.message==='auth'?'La key no es válida. Revisa que la copiaste completa.':'No se pudo conectar con TMDB. Revisa tu conexión.'}
+    n++;pnote('Buscando pósters… '+n+' de '+todo.length);if(n%6===0){saveP();render()}}};
   await Promise.all([worker(),worker(),worker(),worker()]);
   saveP();render();busy=false;
-  pnote(stop||('Listo. '+(todo.length-miss.length)+' pósters cargados.'+(miss.length?' Sin póster por ahora: '+miss.join(', ')+'.':'')));
+  pnote(stop||('Listo. '+(todo.length-miss.length)+' pósters cargados.'+(miss.length?' Sin póster: '+miss.join(', ')+'.':'')));
 }
 $('bPost').onclick=()=>loadPosters(false);
 $('bRe').onclick=()=>loadPosters(true);
-$('bPJson').onclick=()=>{
-  const n=Object.keys(P).length;if(!n){pnote('Aún no hay pósters cargados para descargar.');return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P,null,1)],{type:'application/json'}));
-  a.download='posters.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  pnote('posters.json descargado ('+n+' pósters). Súbelo al repositorio junto a index.html.')};
+$('bPJson').onclick=()=>{const n=Object.keys(P).length;if(!n){pnote('Aún no hay pósters cargados para descargar.');return}dl('posters.json',P);pnote('posters.json descargado ('+n+' pósters). Súbelo al repositorio junto a index.html.')};
 try{$('key').value=localStorage.getItem(KKEY)||''}catch(e){}
-render();
-/* Pósters incluidos en el sitio (posters.json); los que busque cada persona con su key tienen prioridad */
-fetch('posters.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(o=>{
-  const site={};Object.entries(o||{}).forEach(([k,v])=>{if(M[k]&&typeof v==='string'&&/^\/[\w.-]+$/.test(v))site[k]=v});
-  P={...site,...P};
-  render();
-});
-/* Panel de pósters solo para el dueño: se muestra entrando con #admin al final de la URL */
 const admin=()=>{const on=location.hash==='#admin';$('pdet').hidden=!on;if(on)$('pdet').open=true};
 admin();window.addEventListener('hashchange',admin);
+
+render();
+fetch('posters.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(o=>{
+  const site={};Object.entries(o||{}).forEach(([k,v])=>{if(M[k]&&okPath(v))site[k]=v});
+  P={...site,...P};render();
+});
 }
 </script>
 </body>
