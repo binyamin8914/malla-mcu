@@ -31,9 +31,12 @@ button:focus-visible,textarea:focus-visible,label:focus-visible{outline:3px soli
 .top p{margin:6px 0 0;max-width:58ch;color:#e4dafc;font-size:15px}
 .gems{display:flex;gap:8px;margin-bottom:10px}
 .gems svg{width:18px;height:22px;filter:drop-shadow(0 0 6px currentColor)}
-.seg{display:flex;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px}
+.seg{display:flex;flex-wrap:wrap;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px}
 .seg button{border:0;background:none;color:#fff;padding:10px 16px;border-radius:999px;min-height:44px;font-weight:600;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--pur);color:#160a2b}
+#mDoom{color:#cfffe3}
+#mDoom[aria-pressed=true]{background:var(--grn);color:#08261a}
+@media(max-width:600px){.seg{border-radius:16px}.seg button{flex:1 1 auto}}
 </style>
 <header class="top">
   <div>
@@ -44,6 +47,7 @@ button:focus-visible,textarea:focus-visible,label:focus-visible{outline:3px soli
   <div class="seg" role="group" aria-label="Orden">
     <button id="mRel" aria-pressed="true">Orden de estreno</button>
     <button id="mChr" aria-pressed="false">Orden cronológico</button>
+    <button id="mDoom" aria-pressed="false">Preparación Doomsday</button>
   </div>
 </header>
 
@@ -88,7 +92,7 @@ button:focus-visible,textarea:focus-visible,label:focus-visible{outline:3px soli
 .card .n{position:absolute;left:4px;top:4px;min-width:23px;height:23px;padding:0 4px;border-radius:12px;background:rgba(18,10,32,.85);font-size:11px;font-weight:700;display:grid;place-items:center;color:var(--ink);z-index:1}
 .card b{display:block;font-weight:600;font-size:14.5px;line-height:1.25}
 .card small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
-.tag{font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin:3px 4px 0 0;white-space:nowrap}
 .need{display:block;font-size:12.5px;color:var(--red);margin-top:4px;font-weight:500}
 .card.seen{border-color:var(--grn)}
 .card.seen .ph img{filter:none}
@@ -102,6 +106,10 @@ button:focus-visible,textarea:focus-visible,label:focus-visible{outline:3px soli
 .card.up{cursor:default}
 .card.lock .ph img{filter:grayscale(1) brightness(.45)}
 .card.up{border-style:dashed;background:repeating-linear-gradient(135deg,var(--card) 0 8px,var(--col) 8px 16px)}
+.card .tag.ex{background:var(--yel);color:#2a2100}.card .tag.of{background:var(--pur);color:#160a2b}.card .tag.tv{background:var(--grn);color:#08261a}
+.why{display:block;font-size:12.5px;color:#d6cdf0;margin-top:4px;line-height:1.35}
+.tag.of{background:var(--pur);color:#160a2b}.tag.ex{background:var(--yel);color:#2a2100}
+.cd{display:inline-block;font-family:Anton,sans-serif;font-size:28px;color:var(--grn);line-height:1;margin-right:6px;vertical-align:-3px}
 .tag.tv{background:var(--grn);color:#08261a}
 .card.up .tag{background:var(--ink);color:var(--bg)}
 .card.flash{box-shadow:0 0 0 3px var(--yel)}
@@ -213,11 +221,16 @@ bnd|Spider-Man: Un nuevo día|2026-07-31|p|6|nwh
 vq|VisionQuest|2026-10-14|s|6|wv agatha
 doom|Avengers: Doomsday|2026-12-18|p|6|ff thunder loki2
 sw|Avengers: Secret Wars|2027-12-17|p|6|doom`;
-const EN={im1:'Iron Man',hulk:'The Incredible Hulk',im2:'Iron Man 2',thor:'Thor',cap1:'Captain America: The First Avenger',av1:'The Avengers',im3:'Iron Man 3',tdw:'Thor: The Dark World',tws:'Captain America: The Winter Soldier',gotg:'Guardians of the Galaxy',aou:'Avengers: Age of Ultron',antman:'Ant-Man',cw:'Captain America: Civil War',ds:'Doctor Strange',gotg2:'Guardians of the Galaxy Vol. 2',hoc:'Spider-Man: Homecoming',rag:'Thor: Ragnarok',bp:'Black Panther',iw:'Avengers: Infinity War',aatw:'Ant-Man and the Wasp',cm:'Captain Marvel',eg:'Avengers: Endgame',ffh:'Spider-Man: Far From Home',wv:'WandaVision',fws:'The Falcon and the Winter Soldier',loki1:'Loki',bw:'Black Widow',wi1:'What If...?',shang:'Shang-Chi and the Legend of the Ten Rings',eternals:'Eternals',hawkeye:'Hawkeye',nwh:'Spider-Man: No Way Home',mk:'Moon Knight',mom:'Doctor Strange in the Multiverse of Madness',msm:'Ms. Marvel',tlt:'Thor: Love and Thunder',sh:'She-Hulk: Attorney at Law',wbn:'Werewolf by Night',wf:'Black Panther: Wakanda Forever',holiday:'The Guardians of the Galaxy Holiday Special',quant:'Ant-Man and the Wasp: Quantumania',gotg3:'Guardians of the Galaxy Vol. 3',si:'Secret Invasion',loki2:'Loki',marvels:'The Marvels',wi2:'What If...?',echo:'Echo',xmen:"X-Men '97",dpw:'Deadpool & Wolverine',agatha:'Agatha All Along',wi3:'What If...?',yfnsm:'Your Friendly Neighborhood Spider-Man',bnw:'Captain America: Brave New World',dd:'Daredevil: Born Again',thunder:'Thunderbolts*',ironheart:'Ironheart',eyes:'Eyes of Wakanda',zombies:'Marvel Zombies',ff:'The Fantastic Four: First Steps',wonder:'Wonder Man',dd2:'Daredevil: Born Again',punisher:'The Punisher: One Last Kill',bnd:'Spider-Man: Brand New Day',vq:'VisionQuest',doom:'Avengers: Doomsday',sw:'Avengers: Secret Wars'};
-const D=RAW.split('\n').map(l=>{const[id,t,d,k,ph,r]=l.split('|');return{id,t,d,k,ph:+ph,req:r?r.split(' '):[]}});
+const EN={xm1:'X-Men',xm2:'X2',xm3:'X-Men: The Last Stand',xdofp:'X-Men: Days of Future Past',im1:'Iron Man',hulk:'The Incredible Hulk',im2:'Iron Man 2',thor:'Thor',cap1:'Captain America: The First Avenger',av1:'The Avengers',im3:'Iron Man 3',tdw:'Thor: The Dark World',tws:'Captain America: The Winter Soldier',gotg:'Guardians of the Galaxy',aou:'Avengers: Age of Ultron',antman:'Ant-Man',cw:'Captain America: Civil War',ds:'Doctor Strange',gotg2:'Guardians of the Galaxy Vol. 2',hoc:'Spider-Man: Homecoming',rag:'Thor: Ragnarok',bp:'Black Panther',iw:'Avengers: Infinity War',aatw:'Ant-Man and the Wasp',cm:'Captain Marvel',eg:'Avengers: Endgame',ffh:'Spider-Man: Far From Home',wv:'WandaVision',fws:'The Falcon and the Winter Soldier',loki1:'Loki',bw:'Black Widow',wi1:'What If...?',shang:'Shang-Chi and the Legend of the Ten Rings',eternals:'Eternals',hawkeye:'Hawkeye',nwh:'Spider-Man: No Way Home',mk:'Moon Knight',mom:'Doctor Strange in the Multiverse of Madness',msm:'Ms. Marvel',tlt:'Thor: Love and Thunder',sh:'She-Hulk: Attorney at Law',wbn:'Werewolf by Night',wf:'Black Panther: Wakanda Forever',holiday:'The Guardians of the Galaxy Holiday Special',quant:'Ant-Man and the Wasp: Quantumania',gotg3:'Guardians of the Galaxy Vol. 3',si:'Secret Invasion',loki2:'Loki',marvels:'The Marvels',wi2:'What If...?',echo:'Echo',xmen:"X-Men '97",dpw:'Deadpool & Wolverine',agatha:'Agatha All Along',wi3:'What If...?',yfnsm:'Your Friendly Neighborhood Spider-Man',bnw:'Captain America: Brave New World',dd:'Daredevil: Born Again',thunder:'Thunderbolts*',ironheart:'Ironheart',eyes:'Eyes of Wakanda',zombies:'Marvel Zombies',ff:'The Fantastic Four: First Steps',wonder:'Wonder Man',dd2:'Daredevil: Born Again',punisher:'The Punisher: One Last Kill',bnd:'Spider-Man: Brand New Day',vq:'VisionQuest',doom:'Avengers: Doomsday',sw:'Avengers: Secret Wars'};
+const RAW2=RAW+`
+xm1|X-Men|2000-07-14|x|0|
+xm2|X-Men 2|2003-05-02|x|0|
+xm3|X-Men: La batalla final|2006-05-26|x|0|
+xdofp|X-Men: Días del futuro pasado|2014-05-23|x|0|`;
+const D=RAW2.split('\n').map(l=>{const[id,t,d,k,ph,r]=l.split('|');return{id,t,d,k,ph:+ph,req:r?r.split(' '):[]}});
 const M=Object.fromEntries(D.map(x=>[x.id,x]));
 const POST={};D.forEach(x=>x.req.forEach(r=>(POST[r]=POST[r]||[]).push(x.id)));
-const K={p:'Película',s:'Serie',a:'Animada',e:'Especial'};
+const K={p:'Película',s:'Serie',a:'Animada',e:'Especial',x:'Película de Fox'};
 const KP={p:'Películas',s:'Series',a:'Animadas',e:'Especiales'};
 const PH={1:'2008 – 2012',2:'2013 – 2015',3:'2016 – 2019',4:'2021 – 2022',5:'2023 – 2025',6:'2025 – 2027'};
 const GEM=['var(--red)','var(--ora)','var(--yel)','var(--grn)','var(--pur)','var(--blu)'];
@@ -231,7 +244,37 @@ const CHR=[
  ['Otras realidades','TVA y multiverso','loki1 wi1 loki2 wi2 wi3 zombies xmen yfnsm'],
  ['Hacia Secret Wars','el final de la saga','dpw ff doom sw']
 ].map(([n,s,ids])=>({n,s,ids:ids.split(' ')}));
-{const inC=new Set(CHR.flatMap(c=>c.ids));D.forEach(x=>{if(!inC.has(x.id))CHR[CHR.length-1].ids.push(x.id)})}
+{const inC=new Set(CHR.flatMap(c=>c.ids));D.forEach(x=>{if(x.k!=='x'&&!inC.has(x.id))CHR[CHR.length-1].ids.push(x.id)})}
+/* Preparación para Avengers: Doomsday. of = está en la guía oficial de Disney+; si no, es extra recomendada */
+const DOOM=[
+ ['Los X-Men de Fox','el equipo que vuelve',[
+  ['xm1',1,'Presenta a Xavier, Magneto, Cíclope y Mística, que regresan en Doomsday.'],
+  ['xm2',1,'Sigue con el mismo equipo y suma a Nightcrawler.'],
+  ['xm3',0,'Cierra la trilogía original y trae a la Bestia de Kelsey Grammer.'],
+  ['xdofp',0,'Reescribe el final de la trilogía y junta a los X-Men originales con sus versiones jóvenes.']]],
+ ['La base de los Vengadores','de Steve Rogers al chasquido',[
+  ['cap1',1,'El origen de Steve Rogers.'],
+  ['av1',1,'El primer equipo de los Vengadores, con Loki como villano.'],
+  ['iw',1,'Thanos y el chasquido.'],
+  ['eg',1,'Cierra la saga del Infinito; Sam recibe el escudo y muchas historias de Doomsday parten aquí.']]],
+ ['El multiverso se abre','variantes, incursiones y nuevos héroes',[
+  ['fws',0,'Sam se vuelve Capitán América; aparecen Bucky y John Walker.'],
+  ['loki1',1,'La AVT, las variantes y el origen del multiverso.'],
+  ['loki2',1,'Loki termina sosteniendo el multiverso; su final es clave.'],
+  ['shang',1,'Shang-Chi y los Diez Anillos, que vuelve en Doomsday.'],
+  ['nwh',1,'El multiverso se rompe y cruzan otros universos.'],
+  ['wf',1,'Shuri como Pantera Negra y la llegada de Namor.'],
+  ['marvels',0,'Su escena poscréditos abre la puerta al mundo de los X-Men.']]],
+ ['Rumbo al Día del Juicio','los equipos que llegan a Doomsday',[
+  ['bnw',1,'Sam como Capitán América en un nuevo orden mundial.'],
+  ['dpw',1,'Une el universo X-Men de Fox con el MCU.'],
+  ['mom',1,'Las incursiones entre universos y el Xavier de Patrick Stewart.'],
+  ['thunder',1,'Yelena, Bucky, John Walker y Sentry: el nuevo equipo.'],
+  ['ff',1,'La familia Richards y la escena que anticipa a Doom.'],
+  ['bnd',0,'Lo último de Spider-Man antes del estreno.']]],
+ ['El estreno','18 de diciembre de 2026',[['doom',1,'Estreno en cines.']]]
+];
+const WHY={},OF={};DOOM.forEach(([,,l])=>l.forEach(([i,o,w])=>{WHY[i]=w;OF[i]=o}));
 const now=new Date();
 const TODAY=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
 const up=id=>M[id].d>TODAY;
@@ -245,14 +288,14 @@ $('gems').innerHTML=GEM.map(c=>`<svg viewBox="0 0 18 22" style="color:${c}"><pat
 /* Estado: vistas (seen) y saltadas (sk) */
 const KEY='mcu-malla-v1';
 let S={seen:new Set(),mode:'rel',f:{p:true,s:true,a:true,e:true},big:false};
-const fromObj=o=>{S.seen=new Set([...(o.seen||[]),...(o.sk||[])].filter(i=>M[i]));if(o.mode==='chr'||o.mode==='rel')S.mode=o.mode;if(o.f)Object.assign(S.f,o.f);S.big=!!o.big};
+const fromObj=o=>{S.seen=new Set([...(o.seen||[]),...(o.sk||[])].filter(i=>M[i]));if(['chr','rel','doom'].includes(o.mode))S.mode=o.mode;if(o.f)Object.assign(S.f,o.f);S.big=!!o.big};
 const toObj=()=>({app:'malla-mcu',v:3,seen:[...S.seen],mode:S.mode,f:S.f,big:S.big});
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)fromObj(o)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(toObj()))}catch(e){}};
 const done=id=>S.seen.has(id);
 const reqs=id=>M[id].req.filter(r=>S.f[M[r].k]);
 const missing=id=>reqs(id).filter(r=>!done(r));
-const locked=id=>!done(id)&&missing(id).length>0;
+const locked=id=>S.mode!=='doom'&&!done(id)&&missing(id).length>0;
 
 /* Pósters */
 const EN_SEASON={loki1:1,loki2:2,wi1:1,wi2:2,wi3:3,dd:1,dd2:2};
@@ -267,6 +310,7 @@ let toastT;
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3200)};
 
 function groups(){
+  if(S.mode==='doom')return DOOM.map(([n,s,l])=>({n,s,ids:l.map(x=>x[0])}));
   const g=S.mode==='rel'?[1,2,3,4,5,6].map(p=>({n:'Fase '+p,s:PH[p],ids:D.filter(x=>x.ph===p).sort((a,b)=>a.d<b.d?-1:1).map(x=>x.id)})):CHR;
   return g.map(c=>({...c,ids:c.ids.filter(i=>S.f[M[i].k])}));
 }
@@ -278,10 +322,12 @@ function render(){
     return `<section class="col" style="--g:${GEM[ci%GEM.length]}"><h2>${esc(c.n)}</h2><div class="sub"><span>${esc(c.s)}</span><b>${ok} de ${c.ids.length}</b></div>`+
     c.ids.map(i=>{const x=M[i],u=up(i),sn=S.seen.has(i),lk=!u&&locked(i);
       const cls=['card',sn&&'seen',lk&&'lock',u&&'up',i===next&&'next'].filter(Boolean).join(' ');
-      const tag=u?`<span class="tag">Estreno ${fmt(x.d)}</span>`:sn?'<span class="tag tv">✓ Vista</span>':i===next?'<span class="tag">Siguiente</span>':'';
+      const dm=S.mode==='doom';
+      const tag=(u?`<span class="tag">Estreno ${fmt(x.d)}</span>`:sn?'<span class="tag tv">✓ Vista</span>':i===next?'<span class="tag">Siguiente</span>':'')+(dm&&i!=='doom'?(OF[i]?'<span class="tag of">Guía oficial</span>':'<span class="tag ex">Extra</span>'):'');
+      const why=dm&&WHY[i]?`<span class="why">${esc(WHY[i])}</span>`:'';
       const img=P[i]?`<img src="https://image.tmdb.org/t/p/${S.big?'w342':'w154'}${esc(P[i])}" alt="" loading="lazy">`:'';
       const need=lk?`<span class="need">Debes ver: ${esc(list(missing(i).map(r=>M[r].t)))}</span>`:'';
-      return `<article class="${cls}" data-id="${i}" ${u?'':`role="button" tabindex="0" aria-pressed="${sn}"`} ${lk?'aria-disabled="true"':''}><div class="ph"><span class="n">${pos[i]}</span>${img}</div><div><b>${esc(x.t)}</b><small>${x.d.slice(0,4)} · ${K[x.k]}${tag}</small>${need}</div></article>`}).join('')+'</section>'}).join('');
+      return `<article class="${cls}" data-id="${i}" ${u?'':`role="button" tabindex="0" aria-pressed="${sn}"`} ${lk?'aria-disabled="true"':''}><div class="ph"><span class="n">${pos[i]}</span>${img}</div><div><b>${esc(x.t)}</b><small>${x.d.slice(0,4)} · ${K[x.k]} ${tag}</small>${why}${need}</div></article>`}).join('')+'</section>'}).join('');
   malla.classList.toggle('big',S.big);
   const rel=seq.filter(i=>!up(i)),nS=rel.filter(i=>S.seen.has(i)).length;
   const pS=rel.length?nS*100/rel.length:0;
@@ -290,9 +336,14 @@ function render(){
   $('mG').style.width=pS+'%';
   let last=-1;seq.forEach((i,n)=>{if(done(i))last=n});
   const pend=seq.slice(0,last).filter(i=>!done(i)&&!up(i));
-  const ord=S.mode==='rel'?'de estreno':'cronológico';
+  const ord=S.mode==='rel'?'de estreno':S.mode==='chr'?'cronológico':'de preparación';
   let h;
-  if(nS===0)h=next?`Aún no marcas nada. En orden ${ord} se parte con <strong>${esc(M[next].t)}</strong>.`:'';
+  if(S.mode==='doom'){
+    const days=Math.round((new Date(2026,11,18)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+    h=(days>0?`<span class="cd">${days}</span><strong>${days===1?'día':'días'} para Doomsday.</strong> `:days===0?'<strong>¡Hoy se estrena Doomsday!</strong> ':'<strong>Doomsday ya está en cines.</strong> ')+
+      (nS===rel.length?'Estás listo para el estreno.':`Te ${rel.length-nS===1?'falta 1 entrega':'faltan '+(rel.length-nS)+' entregas'} de la preparación. Las marcadas como Extra son opcionales.`);
+  }
+  else if(nS===0)h=next?`Aún no marcas nada. En orden ${ord} se parte con <strong>${esc(M[next].t)}</strong>.`:'';
   else if(!next)h=pend.length?`Te quedan pendientes que desbloquean el resto.`:`<strong>Viste todo lo estrenado.</strong> Lo que viene: ${esc(list(seq.filter(up).map(i=>M[i].t+' ('+fmt(M[i].d)+')')))}.`;
   else if(!pend.length)h=`<strong>Vas al día en orden ${ord}.</strong>`;
   else h=`<strong>Te ${pend.length===1?'queda 1 pendiente':'quedan '+pend.length+' pendientes'}</strong> antes de ${esc(M[seq[last]].t)}.`;
@@ -301,8 +352,8 @@ function render(){
   pend.filter(i=>i!==next).slice(0,6).forEach(i=>chips.push(`<button class="chip" data-go="${i}">${esc(M[i].t)}</button>`));
   if(pend.length>7)chips.push(`<span class="chip">y ${pend.length-7} más</span>`);
   $('msg').innerHTML=h+(chips.length?'<div class="chips">'+chips.join('')+'</div>':'');
-  $('mRel').setAttribute('aria-pressed',S.mode==='rel');$('mChr').setAttribute('aria-pressed',S.mode==='chr');
-  $('filt').innerHTML=Object.keys(KP).map(k=>`<button data-k="${k}" aria-pressed="${S.f[k]}">${KP[k]}</button>`).join('')+`<button data-big="1" aria-pressed="${S.big}">Pósters grandes</button>`;
+  $('mRel').setAttribute('aria-pressed',S.mode==='rel');$('mChr').setAttribute('aria-pressed',S.mode==='chr');$('mDoom').setAttribute('aria-pressed',S.mode==='doom');
+  $('filt').innerHTML=(S.mode==='doom'?[]:Object.keys(KP)).map(k=>`<button data-k="${k}" aria-pressed="${S.f[k]}">${KP[k]}</button>`).join('')+`<button data-big="1" aria-pressed="${S.big}">Pósters grandes</button>`;
   $('code').value=[...S.seen].join(',');
 }
 function go(id){const e=malla.querySelector(`[data-id="${id}"]`);if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),900)}
@@ -311,7 +362,7 @@ function toggle(card){
   const id=card.dataset.id;if(up(id))return;
   if(locked(id)){toast('Primero marca: '+list(missing(id).map(r=>M[r].t))+'.');return}
   if(S.seen.has(id)){
-    const dep=(POST[id]||[]).filter(d=>S.f[M[d].k]&&done(d));
+    const dep=S.mode==='doom'?[]:(POST[id]||[]).filter(d=>S.f[M[d].k]&&done(d));
     if(dep.length){toast('Para desmarcar '+M[id].t+', primero desmarca: '+list(dep.map(d=>M[d].t))+'.');return}
     S.seen.delete(id);
   }else S.seen.add(id);
@@ -323,6 +374,7 @@ malla.addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return;c
 $('msg').addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b)go(b.dataset.go)});
 $('mRel').onclick=()=>{S.mode='rel';save();render()};
 $('mChr').onclick=()=>{S.mode='chr';save();render()};
+$('mDoom').onclick=()=>{S.mode='doom';save();render()};
 $('filt').addEventListener('click',ev=>{if(ev.target.closest('[data-big]')){S.big=!S.big;save();render();return}const b=ev.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;S.f[k]=!S.f[k];if(!Object.values(S.f).some(Boolean))S.f[k]=true;save();render()});
 
 /* Respaldo */
