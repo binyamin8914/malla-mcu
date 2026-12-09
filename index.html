@@ -124,11 +124,13 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outlin
 #note{font-size:13px;color:var(--mut)}
 </style>
 <footer class="foot">
-  <details id="pdet">
+  <details id="pdet" hidden>
     <summary>Pósters (TMDB)</summary>
-    <p style="margin:8px 0 0">Pega tu API key de TMDB (la "Clave de la API" v3 o el "Token de acceso de lectura"). Se obtiene gratis en themoviedb.org: crea una cuenta y entra a Configuración, sección API. La key queda guardada solo en este navegador.</p>
+    <p style="margin:8px 0 0">Modo administrador. Pega tu API key de TMDB para buscar los pósters de nuevo o agregar los que falten. La key queda guardada solo en este navegador y nunca se sube al sitio.</p>
     <textarea id="key" aria-label="API key de TMDB" spellcheck="false" style="min-height:44px"></textarea>
     <button class="btn red" id="bPost">Cargar pósters</button><button class="btn" id="bRe">Volver a buscarlos todos</button>
+    <p style="margin:10px 0 6px">Para el dueño del sitio: descarga este archivo y súbelo junto a index.html para que cualquiera vea los pósters sin key.</p>
+    <button class="btn" id="bPJson">Descargar posters.json</button>
     <div id="pnote"></div>
   </details>
   <details>
@@ -368,9 +370,22 @@ async function loadPosters(all){
 }
 $('bPost').onclick=()=>loadPosters(false);
 $('bRe').onclick=()=>loadPosters(true);
+$('bPJson').onclick=()=>{
+  const n=Object.keys(P).length;if(!n){pnote('Aún no hay pósters cargados para descargar.');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P,null,1)],{type:'application/json'}));
+  a.download='posters.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  pnote('posters.json descargado ('+n+' pósters). Súbelo al repositorio junto a index.html.')};
 try{$('key').value=localStorage.getItem(KKEY)||''}catch(e){}
-if(!Object.keys(P).length)$('pdet').open=true;
 render();
+/* Pósters incluidos en el sitio (posters.json); los que busque cada persona con su key tienen prioridad */
+fetch('posters.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(o=>{
+  const site={};Object.entries(o||{}).forEach(([k,v])=>{if(M[k]&&typeof v==='string'&&/^\/[\w.-]+$/.test(v))site[k]=v});
+  P={...site,...P};
+  render();
+});
+/* Panel de pósters solo para el dueño: se muestra entrando con #admin al final de la URL */
+const admin=()=>{const on=location.hash==='#admin';$('pdet').hidden=!on;if(on)$('pdet').open=true};
+admin();window.addEventListener('hashchange',admin);
 }
 </script>
 </body>
